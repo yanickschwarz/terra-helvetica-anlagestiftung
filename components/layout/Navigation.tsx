@@ -36,58 +36,63 @@ export default function Navigation() {
   const [scrolled, setScrolled] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
   const pathname = usePathname()
-  const isAdmin = pathname?.startsWith('/admin')
 
   useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 20)
+    const handleScroll = () => setScrolled(window.scrollY > 10)
     window.addEventListener('scroll', handleScroll)
     return () => window.removeEventListener('scroll', handleScroll)
   }, [])
 
-  if (isAdmin) return null
+  if (pathname?.startsWith('/admin')) return null
 
   return (
     <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        scrolled ? 'bg-white shadow-sm' : 'bg-white/95 backdrop-blur-sm'
-      }`}
+      className="fixed top-0 left-0 right-0 z-50 transition-all duration-300"
+      style={{
+        height: 'var(--nav-height)',
+        background: scrolled ? 'rgba(255,255,255,0.98)' : 'rgba(255,255,255,0.95)',
+        backdropFilter: 'blur(8px)',
+        borderBottom: scrolled ? '1px solid rgba(0,0,0,0.06)' : '1px solid transparent',
+        boxShadow: scrolled ? '0 1px 20px rgba(0,0,0,0.06)' : 'none',
+      }}
     >
-      <div className="max-w-7xl mx-auto px-6 flex items-center justify-between h-20">
+      <div className="max-w-7xl mx-auto px-6 md:px-10 h-full flex items-center justify-between">
         {/* Logo */}
-        <Link href="/" className="flex items-center flex-shrink-0">
+        <Link href="/" className="flex-shrink-0 flex items-center">
           <Image
             src="/images/logo.png"
             alt="Terra Helvetica Anlagestiftung"
-            width={180}
-            height={55}
-            className="h-12 w-auto"
+            width={200}
+            height={60}
+            className="h-11 w-auto"
             priority
           />
         </Link>
 
         {/* Desktop Nav */}
-        <nav className="hidden md:flex items-center gap-8">
+        <nav className="hidden md:flex items-center gap-7">
           {navItems.map((item) => (
-            <div key={item.href} className="relative nav-item group">
+            <div key={item.href} className="relative nav-item">
               <Link
                 href={item.href}
-                className={`text-sm font-medium transition-colors hover:text-brand-teal ${
-                  pathname === item.href ? 'text-brand-teal' : 'text-gray-800'
-                }`}
+                className="text-sm font-medium transition-colors duration-150 hover:text-[#2C7873]"
+                style={{ color: pathname === item.href ? '#2C7873' : '#1a1a1a' }}
               >
                 {item.label}
               </Link>
               {item.children && (
-                <div className="absolute top-full left-0 mt-2 w-48 bg-white shadow-lg rounded-lg py-2 nav-dropdown">
-                  {item.children.map((child) => (
-                    <Link
-                      key={child.href}
-                      href={child.href}
-                      className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-brand-teal transition-colors"
-                    >
-                      {child.label}
-                    </Link>
-                  ))}
+                <div className="absolute top-full left-0 pt-2 nav-dropdown" style={{ minWidth: '180px' }}>
+                  <div className="bg-white rounded-xl shadow-lg border border-gray-100 py-1.5 overflow-hidden">
+                    {item.children.map((child) => (
+                      <Link
+                        key={child.href}
+                        href={child.href}
+                        className="block px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 hover:text-[#2C7873] transition-colors"
+                      >
+                        {child.label}
+                      </Link>
+                    ))}
+                  </div>
                 </div>
               )}
             </div>
@@ -95,45 +100,36 @@ export default function Navigation() {
 
           <Link
             href="/kontakt"
-            className="px-5 py-2 rounded-full border-2 text-sm font-medium transition-all"
+            className="ml-2 px-5 py-2.5 rounded-full text-sm font-medium border-2 transition-all duration-200 hover:bg-[#2C7873] hover:text-white"
             style={{ borderColor: '#2C7873', color: '#2C7873' }}
-            onMouseEnter={(e) => {
-              const el = e.currentTarget as HTMLElement
-              el.style.background = '#2C7873'
-              el.style.color = 'white'
-            }}
-            onMouseLeave={(e) => {
-              const el = e.currentTarget as HTMLElement
-              el.style.background = 'transparent'
-              el.style.color = '#2C7873'
-            }}
           >
             Kontakt
           </Link>
         </nav>
 
-        {/* Mobile Menu Button */}
+        {/* Mobile hamburger */}
         <button
-          className="md:hidden p-2 rounded-lg"
+          className="md:hidden flex flex-col gap-1.5 p-2"
           onClick={() => setMobileOpen(!mobileOpen)}
-          aria-label="Menu"
+          aria-label="Menu öffnen"
         >
-          <div className="space-y-1.5">
-            <span className={`block h-0.5 w-6 bg-gray-800 transition-transform ${mobileOpen ? 'rotate-45 translate-y-2' : ''}`} />
-            <span className={`block h-0.5 w-6 bg-gray-800 transition-opacity ${mobileOpen ? 'opacity-0' : ''}`} />
-            <span className={`block h-0.5 w-6 bg-gray-800 transition-transform ${mobileOpen ? '-rotate-45 -translate-y-2' : ''}`} />
-          </div>
+          <span className={`block w-6 h-0.5 bg-gray-800 transition-all duration-300 ${mobileOpen ? 'rotate-45 translate-y-2' : ''}`} />
+          <span className={`block w-6 h-0.5 bg-gray-800 transition-all duration-300 ${mobileOpen ? 'opacity-0' : ''}`} />
+          <span className={`block w-6 h-0.5 bg-gray-800 transition-all duration-300 ${mobileOpen ? '-rotate-45 -translate-y-2' : ''}`} />
         </button>
       </div>
 
       {/* Mobile Menu */}
-      {mobileOpen && (
-        <div className="md:hidden bg-white border-t border-gray-100 py-4 px-6">
+      <div
+        className={`md:hidden overflow-hidden transition-all duration-300 bg-white border-t border-gray-100`}
+        style={{ maxHeight: mobileOpen ? '500px' : '0' }}
+      >
+        <div className="px-6 py-4 space-y-1">
           {navItems.map((item) => (
             <div key={item.href}>
               <Link
                 href={item.href}
-                className="block py-3 text-gray-800 font-medium border-b border-gray-50"
+                className="block py-3 text-base font-medium text-gray-900 border-b border-gray-50"
                 onClick={() => setMobileOpen(false)}
               >
                 {item.label}
@@ -142,7 +138,7 @@ export default function Navigation() {
                 <Link
                   key={child.href}
                   href={child.href}
-                  className="block py-2 pl-4 text-sm text-gray-600"
+                  className="block py-2 pl-4 text-sm text-gray-500 hover:text-[#2C7873]"
                   onClick={() => setMobileOpen(false)}
                 >
                   {child.label}
@@ -150,16 +146,18 @@ export default function Navigation() {
               ))}
             </div>
           ))}
-          <Link
-            href="/kontakt"
-            className="mt-4 block text-center py-3 rounded-full text-sm font-medium text-white"
-            style={{ background: '#2C7873' }}
-            onClick={() => setMobileOpen(false)}
-          >
-            Kontakt
-          </Link>
+          <div className="pt-3 pb-2">
+            <Link
+              href="/kontakt"
+              className="block text-center py-3 rounded-full text-sm font-medium text-white"
+              style={{ background: '#2C7873' }}
+              onClick={() => setMobileOpen(false)}
+            >
+              Kontakt
+            </Link>
+          </div>
         </div>
-      )}
+      </div>
     </header>
   )
 }

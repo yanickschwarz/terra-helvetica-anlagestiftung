@@ -1,111 +1,145 @@
 import Image from 'next/image'
 import Link from 'next/link'
-import { supabase } from '@/lib/supabase'
+import { createClient } from '@supabase/supabase-js'
+
+const supabase = createClient(
+  process.env.NEXT_PUBLIC_SUPABASE_URL!,
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+)
 
 async function getMemberships() {
   const { data } = await supabase.from('memberships').select('*').order('sort_order')
   return data || []
 }
 
+const FALLBACK_MEMBERSHIPS = [
+  { id: '1', name: 'Swiss Sustainable Real Estate Index', logo_url: '/images/logo-ssrei.png', website_url: 'https://www.ssrei.ch' },
+  { id: '2', name: 'Schweizerischer Pensionskassenverband (ASIP)', logo_url: '/images/logo-asip.png', website_url: 'https://www.asip.ch' },
+  { id: '3', name: 'Swiss Sustainable Finance', logo_url: '/images/logo-ssf.png', website_url: 'https://www.sustainablefinance.ch' },
+  { id: '4', name: 'KGAST', logo_url: '/images/logo-kgast.png', website_url: 'https://www.kgast.ch' },
+]
+
 export default async function HomePage() {
   const memberships = await getMemberships()
+  const displayMemberships = memberships.length > 0 ? memberships : FALLBACK_MEMBERSHIPS
 
   return (
     <>
-      {/* HERO */}
-      <section className="relative min-h-screen flex flex-col">
-        <div className="relative flex-1 overflow-hidden" style={{ minHeight: '80vh' }}>
+      {/* ─── HERO ─────────────────────────────────────────────── */}
+      <section className="relative w-full overflow-hidden bg-white" style={{ minHeight: 'calc(100vh - 80px)' }}>
+        {/* Mountain image — full width, centred, no fill so we can control aspect */}
+        <div className="relative w-full" style={{ paddingBottom: '52%' }}>
           <Image
             src="/images/hero-mountain.png"
-            alt="Terra Helvetica - Alpen"
+            alt="Schweizer Alpen – Terra Helvetica"
             fill
-            className="object-cover object-center"
             priority
+            className="object-cover object-center"
+            sizes="100vw"
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-white/10 to-white/30" />
-          
-          {/* Hero Text - bottom left */}
-          <div className="absolute bottom-0 left-0 right-0 pb-12 px-8 md:px-16">
-            <h1 className="text-3xl md:text-5xl font-bold max-w-2xl leading-tight" style={{ color: '#2C7873' }}>
-              Die nachhaltige Anlagestiftung für bezahlbaren Wohnraum.
-            </h1>
-          </div>
+          {/* very subtle white fade at bottom */}
+          <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-b from-transparent to-white/60" />
+        </div>
 
-          {/* Badge - bottom right */}
-          <div className="absolute bottom-12 right-8 md:right-16">
-            <span className="px-5 py-2.5 rounded-full text-sm text-white font-medium" style={{ background: '#2C7873' }}>
+        {/* Hero text — sits below the mountain */}
+        <div className="px-8 md:px-16 pb-10 pt-6 flex items-end justify-between">
+          <h1
+            className="text-3xl md:text-[2.6rem] lg:text-5xl font-bold leading-tight max-w-xl"
+            style={{ color: '#2C7873' }}
+          >
+            Die nachhaltige Anlagestiftung für bezahlbaren Wohnraum.
+          </h1>
+          <div className="hidden md:block flex-shrink-0 ml-6">
+            <span
+              className="inline-block px-5 py-2.5 rounded-full text-sm text-white font-medium"
+              style={{ background: '#2C7873' }}
+            >
               Offen für neue Zeichnungen
             </span>
           </div>
         </div>
+        {/* Mobile badge */}
+        <div className="md:hidden px-8 pb-8">
+          <span
+            className="inline-block px-5 py-2.5 rounded-full text-sm text-white font-medium"
+            style={{ background: '#2C7873' }}
+          >
+            Offen für neue Zeichnungen
+          </span>
+        </div>
       </section>
 
-      {/* INTRO TEAL SECTION */}
-      <section className="py-24" style={{ background: '#2C7873' }}>
+      {/* ─── TEAL INTRO ───────────────────────────────────────── */}
+      <section className="py-20 md:py-28" style={{ background: '#2C7873' }}>
         <div className="max-w-7xl mx-auto px-8 md:px-16">
-          <p className="text-xs font-semibold tracking-widest uppercase text-white/60 mb-4">
+          <p className="text-xs font-semibold tracking-[0.2em] uppercase mb-4" style={{ color: 'rgba(255,255,255,0.55)' }}>
             TERRA HELVETICA ANLAGESTIFTUNG
           </p>
-          <div className="w-12 h-0.5 bg-white/40 mb-8" />
-          <p className="text-xl md:text-2xl text-white leading-relaxed max-w-3xl font-light">
-            Die Terra Helvetica Anlagestiftung investiert in nachhaltige Immobilienanlagen und setzt den Fokus auf bezahlbares Wohnen. Wir erzielen attraktive Renditen, die wir fair erwirtschaften. Wir arbeiten transparent und kostenbewusst – dank dem Gebührenmodell 23.
+          <div className="w-10 h-px mb-8" style={{ background: 'rgba(255,255,255,0.35)' }} />
+          <p className="text-xl md:text-2xl font-light leading-relaxed max-w-3xl" style={{ color: 'rgba(255,255,255,0.9)' }}>
+            Die Terra Helvetica Anlagestiftung investiert in nachhaltige Immobilienanlagen und
+            setzt den Fokus auf bezahlbares Wohnen. Wir erzielen attraktive Renditen, die wir
+            fair erwirtschaften. Wir arbeiten transparent und kostenbewusst – dank dem
+            Gebührenmodell 23.
           </p>
         </div>
       </section>
 
-      {/* MEMBERSHIPS */}
+      {/* ─── MEMBERSHIPS ──────────────────────────────────────── */}
       <section className="py-20 bg-white">
         <div className="max-w-7xl mx-auto px-8 md:px-16">
-          <h2 className="text-2xl font-semibold text-gray-900 mb-12">Unsere Mitgliedschaften</h2>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-12 items-center">
-            {memberships.length > 0 ? memberships.map((m: any) => (
-              <div key={m.id} className="flex flex-col items-center gap-3">
+          <h2 className="text-2xl md:text-3xl font-semibold text-gray-900 mb-14">
+            Unsere Mitgliedschaften
+          </h2>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-10 items-center">
+            {displayMemberships.map((m: any) => (
+              <a
+                key={m.id}
+                href={m.website_url || '#'}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex flex-col items-center gap-4 group"
+              >
                 {m.logo_url && (
-                  <a href={m.website_url || '#'} target="_blank" rel="noopener noreferrer">
-                    <img src={m.logo_url} alt={m.name} className="h-16 w-auto object-contain grayscale hover:grayscale-0 transition-all" />
-                  </a>
+                  <img
+                    src={m.logo_url}
+                    alt={m.name}
+                    className="h-14 w-auto max-w-[160px] object-contain grayscale group-hover:grayscale-0 transition-all duration-300"
+                  />
                 )}
-                <p className="text-xs text-gray-500 text-center">{m.name}</p>
-              </div>
-            )) : (
-              <>
-                {[
-                  { name: 'Swiss Sustainable Real Estate Index', src: '/images/logo-ssrei.png' },
-                  { name: 'Schweizerischer Pensionskassenverband', src: '/images/logo-asip.png' },
-                  { name: 'Swiss Sustainable Finance', src: '/images/logo-ssf.png' },
-                  { name: 'KGAST', src: '/images/logo-kgast.png' },
-                ].map((m) => (
-                  <div key={m.name} className="flex flex-col items-center gap-3">
-                    <Image src={m.src} alt={m.name} width={120} height={60} className="h-14 w-auto object-contain grayscale hover:grayscale-0 transition-all" />
-                    <p className="text-xs text-gray-500 text-center">{m.name}</p>
-                  </div>
-                ))}
-              </>
-            )}
+                <p className="text-xs text-gray-400 text-center leading-snug">{m.name}</p>
+              </a>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* MOUNTAIN DIVIDER */}
-      <section className="relative h-72 overflow-hidden">
-        <Image src="/images/mountain-wide.png" alt="Alpen" fill className="object-cover object-bottom" />
+      {/* ─── MOUNTAIN DIVIDER ─────────────────────────────────── */}
+      <section className="relative overflow-hidden" style={{ height: '280px' }}>
+        <Image
+          src="/images/mountain-wide.png"
+          alt="Schweizer Alpen"
+          fill
+          className="object-cover object-bottom"
+          sizes="100vw"
+        />
       </section>
 
-      {/* NO MANAGEMENT FEE SECTION */}
+      {/* ─── NO MANAGEMENT FEE ────────────────────────────────── */}
       <section className="py-24 bg-white">
         <div className="max-w-7xl mx-auto px-8 md:px-16">
           <div className="grid md:grid-cols-2 gap-16 items-start">
             <div>
-              <h2 className="text-2xl md:text-3xl font-semibold leading-tight" style={{ color: '#2C7873' }}>
+              <h2 className="text-2xl md:text-3xl font-semibold leading-snug" style={{ color: '#2C7873' }}>
                 Im Interesse unserer Kunden: Bei der Terra Helvetica Anlagestiftung gibt es keine Managementgebühr.
               </h2>
             </div>
-            <div className="space-y-4 text-gray-600 leading-relaxed">
+            <div className="space-y-5 text-gray-600 text-base leading-relaxed">
               <p>
                 Für die Verwaltung der Vorsorgevermögen erhebt die Finanzindustrie Gebühren, die immer stärker in den Fokus der Öffentlichkeit rücken. Eine besonders gewichtige Gebühr ist die in der Branche übliche Managementgebühr.
               </p>
-              <p>
-                <strong className="text-gray-900">Sie steigt unbegrenzt linear zum verwalteten Vorsorgevermögen – obwohl mehr Vorsorgevermögen kaum mehr Verwaltungsaufwand bedeutet. Das ist nicht im Sinne der Versicherten.</strong>
+              <p className="font-semibold text-gray-900">
+                Sie steigt unbegrenzt linear zum verwalteten Vorsorgevermögen – obwohl mehr Vorsorgevermögen kaum mehr Verwaltungsaufwand bedeutet. Das ist nicht im Sinne der Versicherten.
               </p>
               <p>
                 Deshalb gibt es bei der Terra Helvetica Anlagestiftung keine Managementgebühr. An ihre Stelle tritt ein Geschäftsführungshonorar, das gestuft und begrenzt ist. Es deckt lediglich die effektiven Kosten der Vermögensverwaltung ab – damit mehr für die Rente der Versicherten übrigbleibt.
@@ -115,49 +149,73 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* ANLAGEGRUPPE TEASER */}
-      <section className="relative overflow-hidden">
+      {/* ─── ANLAGEGRUPPE TEASER ──────────────────────────────── */}
+      <section className="overflow-hidden">
         <div className="grid md:grid-cols-2">
-          <div className="py-24 px-8 md:px-16" style={{ background: '#2C7873' }}>
-            <h2 className="text-3xl md:text-4xl font-bold text-white mb-2">Anlagegruppe</h2>
-            <h3 className="text-2xl md:text-3xl font-bold text-white mb-6">«Wohnen Schweiz»</h3>
-            <p className="text-white/80 mb-10 leading-relaxed max-w-md">
-              Die Anlagegruppe «Wohnen Schweiz» mit neuwertigen und nachhaltigen Liegenschaften fokussiert auf bezahlbares Wohnen. Sie bringt nicht nur Mehrwert für die Investoren, sondern stärkt auch den sozialen Gedanken.
+          <div className="flex flex-col justify-center py-20 px-8 md:px-16" style={{ background: '#2C7873' }}>
+            <h2 className="text-4xl md:text-5xl font-bold text-white leading-tight mb-1">
+              Anlagegruppe
+            </h2>
+            <h3 className="text-3xl md:text-4xl font-bold text-white mb-7">
+              «Wohnen Schweiz»
+            </h3>
+            <p className="text-white/80 leading-relaxed mb-10 max-w-sm text-base">
+              Die Anlagegruppe «Wohnen Schweiz» mit neuwertigen und nachhaltigen
+              Liegenschaften fokussiert auf bezahlbares Wohnen. Sie bringt nicht nur
+              Mehrwert für die Investoren, sondern stärkt auch den sozialen Gedanken.
             </p>
-            <Link
-              href="/anlagegruppe"
-              className="inline-block px-6 py-3 rounded-full border-2 border-white text-white text-sm font-medium hover:bg-white hover:text-brand-teal transition-all"
-              style={{ '--brand-teal': '#2C7873' } as any}
-            >
-              Mehr erfahren
-            </Link>
+            <div>
+              <Link
+                href="/anlagegruppe"
+                className="inline-block px-7 py-3 rounded-full border-2 border-white text-white text-sm font-medium hover:bg-white transition-all duration-200"
+                style={{ '--hover-color': '#2C7873' } as any}
+                
+                
+              >
+                Mehr erfahren
+              </Link>
+            </div>
           </div>
-          <div className="relative min-h-80">
-            <Image src="/images/building.jpg" alt="Liegenschaft" fill className="object-cover" />
+          <div className="relative min-h-[380px]">
+            <Image
+              src="/images/building.jpg"
+              alt="Liegenschaft Terra Helvetica"
+              fill
+              className="object-cover"
+              sizes="50vw"
+            />
           </div>
         </div>
       </section>
 
-      {/* PORTFOLIO STATS */}
-      <section className="py-20 bg-gray-50">
+      {/* ─── PORTFOLIO STATS ──────────────────────────────────── */}
+      <section className="py-24 bg-gray-50">
         <div className="max-w-7xl mx-auto px-8 md:px-16 text-center">
-          <p className="text-xs font-semibold tracking-widest uppercase text-gray-400 mb-3">UNSER PORTFOLIO AUF EINEN BLICK</p>
-          <h2 className="text-3xl font-bold text-gray-900 mb-16">«Wohnen Schweiz»</h2>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
+          <p className="text-xs font-semibold tracking-[0.18em] uppercase text-gray-400 mb-3">
+            UNSER PORTFOLIO AUF EINEN BLICK
+          </p>
+          <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-16">«Wohnen Schweiz»</h2>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
             {[
               { value: '25+', label: 'Liegenschaften' },
               { value: '400+', label: 'Wohnungen' },
               { value: '9', label: 'Kantone' },
               { value: '2019', label: 'Gründungsjahr' },
             ].map((stat) => (
-              <div key={stat.label} className="bg-white rounded-2xl p-8 shadow-sm">
-                <div className="text-4xl font-bold mb-2" style={{ color: '#2C7873' }}>{stat.value}</div>
-                <div className="text-sm text-gray-500">{stat.label}</div>
+              <div key={stat.label} className="bg-white rounded-2xl p-8 shadow-sm border border-gray-100">
+                <div className="text-4xl md:text-5xl font-bold mb-2" style={{ color: '#2C7873' }}>
+                  {stat.value}
+                </div>
+                <div className="text-sm text-gray-500 font-medium">{stat.label}</div>
               </div>
             ))}
           </div>
-          <div className="mt-10">
-            <Link href="/portfolio" className="inline-block px-8 py-3 rounded-full text-white text-sm font-medium transition-opacity hover:opacity-90" style={{ background: '#2C7873' }}>
+          <div className="mt-12">
+            <Link
+              href="/portfolio"
+              className="inline-block px-8 py-3.5 rounded-full text-white text-sm font-medium transition-opacity hover:opacity-85"
+              style={{ background: '#2C7873' }}
+            >
               Alle Liegenschaften ansehen
             </Link>
           </div>

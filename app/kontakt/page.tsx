@@ -1,10 +1,10 @@
 'use client'
 import { useState } from 'react'
-import { Metadata } from 'next'
+import type { Metadata } from 'next'
 
 export default function KontaktPage() {
-  const [formData, setFormData] = useState({ name: '', email: '', phone: '', message: '', subject: '' })
-  const [status, setStatus] = useState<'idle'|'sending'|'success'|'error'>('idle')
+  const [form, setForm] = useState({ name: '', email: '', phone: '', subject: '', message: '' })
+  const [status, setStatus] = useState<'idle'|'sending'|'sent'|'error'>('idle')
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -13,10 +13,14 @@ export default function KontaktPage() {
       const res = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData),
+        body: JSON.stringify(form),
       })
-      if (res.ok) setStatus('success')
-      else setStatus('error')
+      if (res.ok) {
+        setStatus('sent')
+        setForm({ name: '', email: '', phone: '', subject: '', message: '' })
+      } else {
+        setStatus('error')
+      }
     } catch {
       setStatus('error')
     }
@@ -24,89 +28,116 @@ export default function KontaktPage() {
 
   return (
     <>
-      <div className="pt-32 pb-16 px-8 md:px-16 max-w-7xl mx-auto">
-        <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-4">Kontakt</h1>
-        <p className="text-xl text-gray-500">Wir freuen uns auf Ihre Nachricht.</p>
-      </div>
+      <section className="py-20 md:py-28 bg-white border-b border-gray-100">
+        <div className="max-w-7xl mx-auto px-8 md:px-16">
+          <p className="text-xs font-semibold tracking-[0.2em] uppercase text-gray-400 mb-4">TERRA HELVETICA</p>
+          <h1 className="text-4xl md:text-5xl font-bold mb-6">Kontakt</h1>
+          <p className="text-lg text-gray-500 font-light max-w-xl">
+            Wir freuen uns auf Ihre Nachricht.
+          </p>
+        </div>
+      </section>
 
-      <section className="pb-24 px-8 md:px-16 max-w-7xl mx-auto">
-        <div className="grid md:grid-cols-2 gap-20">
-          {/* Contact Form */}
-          <div>
-            {status === 'success' ? (
-              <div className="bg-green-50 border border-green-200 rounded-2xl p-10 text-center">
-                <div className="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4" style={{background:'#2C7873'}}>
-                  <svg className="w-8 h-8 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                  </svg>
-                </div>
-                <h3 className="text-xl font-semibold text-gray-900 mb-2">Nachricht gesendet!</h3>
-                <p className="text-gray-600">Wir werden uns in Kürze bei Ihnen melden.</p>
+      <section className="py-20 bg-gray-50">
+        <div className="max-w-7xl mx-auto px-8 md:px-16">
+          <div className="grid md:grid-cols-2 gap-16">
+            {/* Contact info */}
+            <div>
+              <h2 className="text-2xl font-bold text-gray-900 mb-10">Kontaktdaten</h2>
+              <div className="space-y-8">
+                {[
+                  { label: 'Adresse', lines: ['Terra Helvetica Anlagestiftung', 'Bahnhofstrasse 92', '8500 Frauenfeld'] },
+                  { label: 'Telefon', lines: ['+41 52 511 44 00'] },
+                  { label: 'E-Mail', lines: ['info@terrahelvetica-anlagestiftung.ch'] },
+                ].map(item => (
+                  <div key={item.label}>
+                    <p className="text-xs font-semibold tracking-widest uppercase text-gray-400 mb-2">{item.label}</p>
+                    {item.lines.map(line => (
+                      <p key={line} className="text-gray-700">{line}</p>
+                    ))}
+                  </div>
+                ))}
               </div>
-            ) : (
-              <form onSubmit={handleSubmit} className="space-y-5">
-                <div className="grid grid-cols-2 gap-5">
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Name *</label>
-                    <input type="text" required value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})}
-                      className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 text-sm" 
-                      style={{'--tw-ring-color':'#2C7873'} as any}
-                    />
+            </div>
+
+            {/* Form */}
+            <div className="bg-white rounded-2xl p-8 md:p-10 shadow-sm border border-gray-100">
+              <h2 className="text-2xl font-bold text-gray-900 mb-8">Nachricht senden</h2>
+              {status === 'sent' ? (
+                <div className="text-center py-12">
+                  <div className="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4" style={{ background: 'rgba(44,120,115,0.1)' }}>
+                    <svg className="w-8 h-8" style={{ color: '#2C7873' }} fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                    </svg>
+                  </div>
+                  <h3 className="text-xl font-semibold text-gray-900 mb-2">Nachricht gesendet!</h3>
+                  <p className="text-gray-500">Wir melden uns so bald wie möglich bei Ihnen.</p>
+                </div>
+              ) : (
+                <form onSubmit={handleSubmit} className="space-y-5">
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-2">Name *</label>
+                      <input
+                        required
+                        value={form.name}
+                        onChange={e => setForm(f => ({...f, name: e.target.value}))}
+                        className="w-full px-4 py-3 rounded-xl border border-gray-200 text-sm focus:outline-none focus:border-[#2C7873] transition-colors"
+                        placeholder="Ihr Name"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-2">Telefon</label>
+                      <input
+                        value={form.phone}
+                        onChange={e => setForm(f => ({...f, phone: e.target.value}))}
+                        className="w-full px-4 py-3 rounded-xl border border-gray-200 text-sm focus:outline-none focus:border-[#2C7873] transition-colors"
+                        placeholder="+41 ..."
+                      />
+                    </div>
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">E-Mail *</label>
-                    <input type="email" required value={formData.email} onChange={e => setFormData({...formData, email: e.target.value})}
-                      className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 text-sm" />
+                    <input
+                      required type="email"
+                      value={form.email}
+                      onChange={e => setForm(f => ({...f, email: e.target.value}))}
+                      className="w-full px-4 py-3 rounded-xl border border-gray-200 text-sm focus:outline-none focus:border-[#2C7873] transition-colors"
+                      placeholder="ihre@email.ch"
+                    />
                   </div>
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Telefon</label>
-                  <input type="tel" value={formData.phone} onChange={e => setFormData({...formData, phone: e.target.value})}
-                    className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 text-sm" />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Betreff</label>
-                  <select value={formData.subject} onChange={e => setFormData({...formData, subject: e.target.value})}
-                    className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 text-sm bg-white">
-                    <option value="">Bitte wählen...</option>
-                    <option>Zeichnung / Investition</option>
-                    <option>Portfolio-Anfrage</option>
-                    <option>Newsletter-Anmeldung</option>
-                    <option>Medienanfrage</option>
-                    <option>Sonstiges</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Nachricht *</label>
-                  <textarea required rows={6} value={formData.message} onChange={e => setFormData({...formData, message: e.target.value})}
-                    className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 text-sm resize-none" />
-                </div>
-                <button type="submit" disabled={status === 'sending'}
-                  className="w-full py-4 rounded-xl text-white font-medium transition-opacity disabled:opacity-60"
-                  style={{background:'#2C7873'}}>
-                  {status === 'sending' ? 'Wird gesendet...' : 'Nachricht senden'}
-                </button>
-                {status === 'error' && <p className="text-red-500 text-sm text-center">Fehler beim Senden. Bitte versuchen Sie es erneut.</p>}
-              </form>
-            )}
-          </div>
-
-          {/* Contact Info */}
-          <div className="space-y-8">
-            <div>
-              <h3 className="font-semibold text-gray-900 text-lg mb-4">Kontaktdaten</h3>
-              <div className="space-y-3 text-gray-600 text-sm">
-                <p className="font-medium text-gray-900">Terra Helvetica Anlagestiftung</p>
-                <p>Bahnhofstrasse 92<br />CH-8500 Frauenfeld</p>
-                <p><a href="tel:+41433117000" className="hover:underline" style={{color:'#2C7873'}}>+41 43 311 70 00</a></p>
-                <p><a href="mailto:info@terrahelvetica-anlagestiftung.ch" className="hover:underline text-xs break-all" style={{color:'#2C7873'}}>info@terrahelvetica-anlagestiftung.ch</a></p>
-              </div>
-            </div>
-            <div className="bg-gray-50 rounded-2xl p-6">
-              <h4 className="font-semibold text-gray-900 mb-3">Interessiert an einer Zeichnung?</h4>
-              <p className="text-sm text-gray-600 leading-relaxed">
-                Die Anlagegruppe «Wohnen Schweiz» ist offen für neue Zeichnungen. Kontaktieren Sie uns für weitere Informationen über Konditionen und Mindestanlage.
-              </p>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Betreff</label>
+                    <input
+                      value={form.subject}
+                      onChange={e => setForm(f => ({...f, subject: e.target.value}))}
+                      className="w-full px-4 py-3 rounded-xl border border-gray-200 text-sm focus:outline-none focus:border-[#2C7873] transition-colors"
+                      placeholder="Betreff"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Nachricht *</label>
+                    <textarea
+                      required rows={5}
+                      value={form.message}
+                      onChange={e => setForm(f => ({...f, message: e.target.value}))}
+                      className="w-full px-4 py-3 rounded-xl border border-gray-200 text-sm focus:outline-none focus:border-[#2C7873] transition-colors resize-none"
+                      placeholder="Ihre Nachricht..."
+                    />
+                  </div>
+                  {status === 'error' && (
+                    <p className="text-red-500 text-sm">Fehler beim Senden. Bitte versuchen Sie es erneut.</p>
+                  )}
+                  <button
+                    type="submit"
+                    disabled={status === 'sending'}
+                    className="w-full py-3.5 rounded-xl text-white text-sm font-medium transition-opacity disabled:opacity-60"
+                    style={{ background: '#2C7873' }}
+                  >
+                    {status === 'sending' ? 'Wird gesendet...' : 'Nachricht senden'}
+                  </button>
+                </form>
+              )}
             </div>
           </div>
         </div>

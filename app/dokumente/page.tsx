@@ -1,88 +1,75 @@
-import { Metadata } from 'next'
-import { supabase } from '@/lib/supabase'
+import { createClient } from '@supabase/supabase-js'
+import type { Metadata } from 'next'
 
-export const metadata: Metadata = { title: 'Dokumente | Terra Helvetica Anlagestiftung' }
+export const metadata: Metadata = { title: 'Dokumente' }
 
-const defaultDocuments = [
-  { id: '1', category: 'Reglemente & Statuten', title: 'Organisationsreglement', file_url: '#', language: 'DE', year: 2024 },
-  { id: '2', category: 'Reglemente & Statuten', title: 'Stiftungsreglement', file_url: '#', language: 'DE', year: 2024 },
-  { id: '3', category: 'Reglemente & Statuten', title: 'Vergütungsreglement', file_url: '#', language: 'DE', year: 2024 },
-  { id: '4', category: 'Reglemente & Statuten', title: 'Statuten', file_url: '#', language: 'DE', year: 2024 },
-  { id: '5', category: 'Reglemente & Statuten', title: 'Anlagerichtlinien «Wohnen Schweiz»', file_url: '#', language: 'DE', year: 2024 },
-  { id: '6', category: 'Reglemente & Statuten', title: 'Gebühren- und Kostenreglement', file_url: '#', language: 'DE', year: 2024 },
-  { id: '7', category: 'Prospekte & Broschüren', title: 'Prospekt', file_url: '#', language: 'DE', year: 2024 },
-  { id: '8', category: 'Prospekte & Broschüren', title: 'Factsheet', file_url: '#', language: 'DE', year: 2024 },
-  { id: '9', category: 'Prospekte & Broschüren', title: 'Reporting Energie und Emissionen 2024', file_url: '#', language: 'DE', year: 2024 },
-  { id: '10', category: 'Prospekte & Broschüren', title: 'Gebührenmodell 23', file_url: '#', language: 'DE', year: 2024 },
-  { id: '11', category: 'Prospekte & Broschüren', title: 'Factsheet', file_url: '#', language: 'FR', year: 2024 },
-  { id: '12', category: 'Prospekte & Broschüren', title: 'Strategie & Forces', file_url: '#', language: 'FR', year: 2024 },
-  { id: '13', category: 'Prospekte & Broschüren', title: 'Modèle de frais 23', file_url: '#', language: 'FR', year: 2024 },
+const supabase = createClient(
+  process.env.NEXT_PUBLIC_SUPABASE_URL!,
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+)
+
+const FALLBACK_DOCS = [
+  { id:'1', title:'Jahresbericht 2023', category:'Jahresberichte', year: 2023, file_url:'#' },
+  { id:'2', title:'Halbjahresbericht 2023', category:'Halbjahresberichte', year: 2023, file_url:'#' },
+  { id:'3', title:'Statuten', category:'Rechtliche Dokumente', year: null, file_url:'#' },
+  { id:'4', title:'Anlagereglement', category:'Rechtliche Dokumente', year: null, file_url:'#' },
+  { id:'5', title:'Prospekt Wohnen Schweiz', category:'Prospekte', year: null, file_url:'#' },
 ]
 
-async function getDocuments() {
-  const { data } = await supabase.from('documents').select('*').order('category').order('sort_order')
-  return data && data.length > 0 ? data : defaultDocuments
+function PDFIcon() {
+  return (
+    <svg className="w-5 h-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
+    </svg>
+  )
 }
 
-const categories = ['Reglemente & Statuten', 'Prospekte & Broschüren', 'Investoren-Reportings', 'Geschäftsberichte', 'ESG-Reporting', 'Newsletter']
-
 export default async function DokumentePage() {
-  const documents = await getDocuments()
-  
-  const grouped = categories.reduce((acc: any, cat) => {
-    const docs = (documents as any[]).filter(d => d.category === cat || d.category?.includes(cat.split(' ')[0]))
-    if (docs.length > 0) acc[cat] = docs
-    return acc
-  }, {})
+  const { data } = await supabase.from('documents').select('*').order('sort_order')
+  const documents = (data && data.length > 0) ? data : FALLBACK_DOCS
 
-  // Fallback grouping
-  const allCats = [...new Set((documents as any[]).map(d => d.category))] as string[]
+  const categories = [...new Set(documents.map((d: any) => d.category))]
 
   return (
     <>
-      <div className="pt-32 pb-16 px-8 md:px-16 max-w-7xl mx-auto">
-        <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-4">Dokumente</h1>
-        <p className="text-xl text-gray-500">Hier finden Sie wichtige Unterlagen, Merkblätter und Formulare.</p>
-      </div>
+      <section className="py-20 md:py-28 bg-white border-b border-gray-100">
+        <div className="max-w-7xl mx-auto px-8 md:px-16">
+          <p className="text-xs font-semibold tracking-[0.2em] uppercase text-gray-400 mb-4">TERRA HELVETICA</p>
+          <h1 className="text-4xl md:text-5xl font-bold mb-6">Dokumente</h1>
+          <p className="text-lg text-gray-500 font-light">
+            Alle relevanten Dokumente der Terra Helvetica Anlagestiftung zum Download.
+          </p>
+        </div>
+      </section>
 
-      <section className="pb-24 px-8 md:px-16 max-w-7xl mx-auto">
-        <div className="space-y-12">
-          {allCats.map(category => {
-            const docs = (documents as any[]).filter(d => d.category === category)
-            if (!docs.length) return null
+      <section className="py-20 bg-gray-50">
+        <div className="max-w-7xl mx-auto px-8 md:px-16 space-y-16">
+          {categories.map((cat) => {
+            const catDocs = documents.filter((d: any) => d.category === cat)
             return (
-              <div key={category} id={category.toLowerCase().replace(/\s/g, '-')}>
-                <h2 className="text-xl font-semibold text-gray-900 mb-6 pb-3 border-b-2 border-gray-100" style={{borderColor:'#2C7873'}}>
-                  {category}
+              <div key={cat as string}>
+                <h2 className="text-xl font-bold text-gray-900 mb-6 pb-4 border-b border-gray-200">
+                  {cat as string}
                 </h2>
-                <div className="space-y-2">
-                  {docs.map((doc: any) => (
+                <div className="space-y-3">
+                  {catDocs.map((doc: any) => (
                     <a
                       key={doc.id}
                       href={doc.file_url || '#'}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center justify-between p-4 rounded-xl bg-gray-50 hover:bg-gray-100 transition-colors group"
+                      className="flex items-center gap-4 bg-white rounded-xl px-6 py-4 border border-gray-100 hover:border-[#2C7873] hover:shadow-sm transition-all group"
                     >
-                      <div className="flex items-center gap-4">
-                        <div className="w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0" style={{background:'#2C7873'}}>
-                          <svg className="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                          </svg>
-                        </div>
-                        <div>
-                          <span className="text-sm font-medium text-gray-900">{doc.title}</span>
-                          {doc.year && <span className="text-xs text-gray-400 ml-2">({doc.year})</span>}
-                        </div>
+                      <span className="text-gray-400 group-hover:text-[#2C7873] transition-colors">
+                        <PDFIcon />
+                      </span>
+                      <div className="flex-1">
+                        <span className="text-sm font-medium text-gray-900">{doc.title}</span>
+                        {doc.year && <span className="text-xs text-gray-400 ml-3">{doc.year}</span>}
                       </div>
-                      <div className="flex items-center gap-3">
-                        {doc.language && (
-                          <span className="text-xs px-2 py-1 rounded-full bg-gray-200 text-gray-600 font-medium">{doc.language}</span>
-                        )}
-                        <svg className="w-4 h-4 text-gray-400 group-hover:text-brand-teal transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-                        </svg>
-                      </div>
+                      <span className="text-xs font-medium px-3 py-1 rounded-full" style={{ background: 'rgba(44,120,115,0.1)', color: '#2C7873' }}>
+                        PDF
+                      </span>
                     </a>
                   ))}
                 </div>

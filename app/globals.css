@@ -2,35 +2,51 @@
 @tailwind components;
 @tailwind utilities;
 
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
 :root {
   --brand-teal: #2C7873;
   --brand-teal-dark: #1e5c59;
-  --brand-black: #1a1a1a;
+  --brand-black: #111111;
+  --nav-height: 80px;
 }
 
-* { box-sizing: border-box; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
 html { scroll-behavior: smooth; }
+
 body {
-  font-family: 'Inter', 'Helvetica Neue', system-ui, sans-serif;
+  font-family: 'Inter', 'Helvetica Neue', Arial, sans-serif;
   color: var(--brand-black);
   background: #ffffff;
   overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
 }
 
+/* Navigation dropdown */
+.nav-dropdown {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  transform: translateY(-6px);
+}
+.nav-item:hover .nav-dropdown {
+  opacity: 1;
+  pointer-events: all;
+  transform: translateY(0);
+}
+
+/* Brand colors */
 .text-brand-teal { color: var(--brand-teal); }
 .bg-brand-teal { background-color: var(--brand-teal); }
 .border-brand-teal { border-color: var(--brand-teal); }
 
-img { max-width: 100%; }
-
-::-webkit-scrollbar { width: 6px; }
+/* Scrollbar */
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: #f1f1f1; }
 ::-webkit-scrollbar-thumb { background: var(--brand-teal); border-radius: 3px; }
 
-.nav-dropdown { 
-  opacity: 0; pointer-events: none;
-  transition: opacity 0.2s, transform 0.2s;
-  transform: translateY(-8px);
-}
-.nav-item:hover .nav-dropdown {
-  opacity: 1; pointer-events: all; transform: translateY(0);
-}
+/* Page content offset for fixed nav */
+main { padding-top: var(--nav-height); }
+
+/* Admin pages - no padding */
+.admin-layout main { padding-top: 0; }

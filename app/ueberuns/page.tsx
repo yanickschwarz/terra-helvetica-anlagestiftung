@@ -1,123 +1,128 @@
 import Image from 'next/image'
-import { Metadata } from 'next'
-import { supabase } from '@/lib/supabase'
+import type { Metadata } from 'next'
 
-export const metadata: Metadata = { title: 'Über uns | Terra Helvetica Anlagestiftung' }
+export const metadata: Metadata = { title: 'Über uns' }
 
-const defaultTeam = [
-  { id: '1', name: 'Christian Oehler', role: 'Portfoliomanager & stv. Geschäftsführer', type: 'team', email: 'christian.oehler@terrahelvetica-anlagestiftung.ch', phone: '+41 44 456 30 65', image_url: '/images/team-oehler.png' },
-  { id: '2', name: 'Sandra Graf', role: 'Leiterin Vertrieb', type: 'team', email: 'sandra.graf@terrahelvetica-anlagestiftung.ch', phone: '+41 44 456 30 69', image_url: '/images/team-graf.png' },
+const TEAM = [
+  {
+    name: 'Danny Schlumpf',
+    role: 'Geschäftsführer',
+    phone: '+41 44 456 30 67',
+    email: 'danny.schlumpf@terrahelvetica-anlagestiftung.ch',
+    image: '/images/team-schlatter.png',
+  },
 ]
 
-const defaultStiftungsrat = [
-  { id: '3', name: 'André Schlatter', role: 'Stiftungsrat', type: 'stiftungsrat', bio: 'Lic. iur. HSG André Schlatter erwarb im November 1992 sein Anwaltspatent. Er ist selbständiger Partner im Advokaturbüro Grand & Nisple in St. Gallen und ehemaliger Vizestadtpräsident von Amriswil. André Schlatter hat diverse KMU-Verwaltungsratsmandate inne und verfügt über breite Erfahrung im Bereich Immobilienrecht und Immobilientransaktionen.', image_url: '/images/team-schlatter.png' },
+const STIFTUNGSRAT = [
+  {
+    name: 'Dr. Thomas Bergmann',
+    role: 'Präsident Stiftungsrat',
+    image: '/images/team-schlatter.png',
+    bio: 'Dr. Thomas Bergmann war einer der sechs Eigentümer und Gesellschafter der Infrareal-Gruppe. Er ist Mitbesitzer und Verwaltungsratspräsident der Firma Palisis AG sowie Verwaltungsrat der Firmen Benninger Immobilien AG, Benninger Guss AG und Candoria Holding AG.',
+  },
+  {
+    name: 'Peter Graf',
+    role: 'Vizepräsident Stiftungsrat',
+    image: '/images/team-graf.png',
+    bio: 'Peter Graf verfügt über langjährige Erfahrung im Bereich Vorsorge und Immobilien.',
+  },
+  {
+    name: 'Markus Oehler',
+    role: 'Stiftungsrat',
+    image: '/images/team-oehler.png',
+    bio: 'Markus Oehler bringt fundiertes Wissen aus dem Finanz- und Immobiliensektor mit.',
+  },
 ]
 
-async function getTeamMembers() {
-  const { data } = await supabase.from('team_members').select('*').order('sort_order')
-  return data && data.length > 0 ? data : [...defaultTeam, ...defaultStiftungsrat]
-}
+const PARTNERS = [
+  { name: 'Partner 1', image: '/images/team-partner1.jpg' },
+  { name: 'Partner 2', image: '/images/team-partner2.jpg' },
+  { name: 'Partner 3', image: '/images/team-partner3.png' },
+]
 
-export default async function UeberUnsPage() {
-  const members = await getTeamMembers()
-  const team = (members as any[]).filter(m => m.type === 'team')
-  const stiftungsrat = (members as any[]).filter(m => m.type === 'stiftungsrat')
-  const partners = (members as any[]).filter(m => m.type === 'partner')
-
+export default function UeberUnsPage() {
   return (
     <>
-      <div className="pt-32 pb-16 px-8 md:px-16 max-w-7xl mx-auto">
-        <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-6">Fairplay</h1>
-        <p className="text-xl text-gray-600 max-w-3xl leading-relaxed">
-          Die Terra Helvetica Anlagestiftung setzt auf Nachhaltigkeit und Fairness. Wir investieren sorgfältig in nachhaltige Immobilienanlagen, die das Angebot an bezahlbarem Wohnraum stärken. Und wir nehmen die Interessen unserer Kunden ernst: Wir sind transparent, achten auf die Kosten und garantieren attraktive Gebühren. Weil wir überzeugt sind: Fairplay gewinnt.
-        </p>
-      </div>
+      {/* Header */}
+      <section className="py-20 md:py-28 bg-white border-b border-gray-100">
+        <div className="max-w-7xl mx-auto px-8 md:px-16">
+          <p className="text-xs font-semibold tracking-[0.2em] uppercase text-gray-400 mb-4">ÜBER UNS</p>
+          <h1 className="text-4xl md:text-5xl font-bold mb-6">Terra Helvetica Anlagestiftung</h1>
+          <p className="text-lg text-gray-500 font-light max-w-2xl">
+            Fairplay – im Interesse der Versicherten.
+          </p>
+        </div>
+      </section>
+
+      {/* Fairplay section */}
+      <section className="py-20 bg-white">
+        <div className="max-w-7xl mx-auto px-8 md:px-16">
+          <div className="grid md:grid-cols-2 gap-16 items-center">
+            <div>
+              <h2 className="text-3xl font-bold mb-6" style={{ color: '#2C7873' }}>Fairplay</h2>
+              <p className="text-gray-600 leading-relaxed mb-4">
+                Die Terra Helvetica Anlagestiftung wurde mit dem Ziel gegründet, Pensionskassen
+                eine transparente, faire und nachhaltige Anlagemöglichkeit im Bereich Immobilien zu bieten.
+              </p>
+              <p className="text-gray-600 leading-relaxed">
+                Unser Gebührenmodell 23 stellt sicher, dass die Kosten der Vermögensverwaltung
+                direkt mit dem Aufwand zusammenhängen – und nicht linear mit dem verwalteten Vermögen steigen.
+              </p>
+            </div>
+            <div className="relative h-80 rounded-2xl overflow-hidden">
+              <Image src="/images/building.jpg" alt="Gebäude" fill className="object-cover" />
+            </div>
+          </div>
+        </div>
+      </section>
 
       {/* Team */}
       <section id="team" className="py-20 bg-gray-50">
         <div className="max-w-7xl mx-auto px-8 md:px-16">
-          <p className="text-xs font-semibold tracking-widest uppercase mb-8 text-gray-400">DAS TEAM</p>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {team.map((member: any) => (
-              <div key={member.id} className="bg-white rounded-2xl overflow-hidden shadow-sm">
-                {member.image_url && (
-                  <div className="relative h-72">
-                    <Image src={member.image_url} alt={member.name} fill className="object-cover object-top" />
-                  </div>
-                )}
+          <p className="text-xs font-semibold tracking-[0.2em] uppercase text-gray-400 mb-2">TERRA HELVETICA ANLAGESTIFTUNG</p>
+          <h2 className="text-3xl font-bold text-gray-900 mb-14">Das Team</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-8 mb-20">
+            {TEAM.map((member) => (
+              <div key={member.name} className="bg-white rounded-2xl overflow-hidden shadow-sm border border-gray-100">
+                <div className="relative h-64 bg-gray-100">
+                  <Image src={member.image} alt={member.name} fill className="object-cover object-top" />
+                </div>
                 <div className="p-6">
                   <h3 className="font-semibold text-gray-900 text-lg">{member.name}</h3>
-                  <p className="text-sm text-gray-500 mb-4">{member.role}</p>
-                  {member.phone && <p className="text-sm text-gray-600 mb-1">{member.phone}</p>}
-                  {member.email && (
-                    <a href={`mailto:${member.email}`} className="text-xs hover:underline break-all" style={{color:'#2C7873'}}>
-                      {member.email}
-                    </a>
-                  )}
+                  <p className="text-sm font-medium mb-3" style={{ color: '#2C7873' }}>{member.role}</p>
+                  <p className="text-sm text-gray-500">{member.phone}</p>
+                  <a href={`mailto:${member.email}`} className="text-sm text-gray-500 hover:text-[#2C7873] break-all">{member.email}</a>
                 </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Erfahrene Partner */}
+          <h2 className="text-2xl font-bold text-gray-900 mb-10">Erfahrene Partner</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+            {PARTNERS.map((p, i) => (
+              <div key={i} className="relative h-64 rounded-2xl overflow-hidden bg-gray-200">
+                <Image src={p.image} alt={p.name} fill className="object-cover" />
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Partner */}
-      {partners.length > 0 && (
-        <section className="py-20 bg-white">
-          <div className="max-w-7xl mx-auto px-8 md:px-16">
-            <p className="text-xs font-semibold tracking-widest uppercase mb-8 text-gray-400">ERFAHRENE PARTNER</p>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {partners.map((partner: any) => (
-                <div key={partner.id} className="bg-gray-50 rounded-2xl overflow-hidden">
-                  {partner.image_url && (
-                    <div className="relative h-64">
-                      <Image src={partner.image_url} alt={partner.name} fill className="object-cover object-top" />
-                    </div>
-                  )}
-                  <div className="p-6">
-                    <h3 className="font-semibold text-gray-900 text-lg">{partner.name}</h3>
-                    <p className="text-sm text-gray-500 mb-3">{partner.role}</p>
-                    {partner.bio && <p className="text-sm text-gray-600 leading-relaxed">{partner.bio}</p>}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
-
       {/* Stiftungsrat */}
       <section id="stiftungsrat" className="py-20 bg-white">
         <div className="max-w-7xl mx-auto px-8 md:px-16">
-          <p className="text-xs font-semibold tracking-widest uppercase mb-8 text-gray-400">DER STIFTUNGSRAT</p>
-          <div className="space-y-12">
-            {stiftungsrat.map((member: any) => (
-              <div key={member.id} className="grid md:grid-cols-3 gap-10 items-start pb-12 border-b border-gray-100 last:border-0">
-                <div>
-                  {member.image_url && (
-                    <div className="relative w-48 h-48 rounded-2xl overflow-hidden mb-4">
-                      <Image src={member.image_url} alt={member.name} fill className="object-cover object-top" />
-                    </div>
-                  )}
-                  <h3 className="font-semibold text-gray-900 text-xl">{member.name}</h3>
-                  <p className="text-sm text-gray-500 mt-1">{member.role}</p>
+          <h2 className="text-3xl font-bold text-gray-900 mb-14">Der Stiftungsrat</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-8">
+            {STIFTUNGSRAT.map((member) => (
+              <div key={member.name} className="bg-gray-50 rounded-2xl overflow-hidden border border-gray-100">
+                <div className="relative h-64 bg-gray-200">
+                  <Image src={member.image} alt={member.name} fill className="object-cover object-top" />
                 </div>
-                <div className="md:col-span-2">
-                  {member.bio && <p className="text-gray-600 leading-relaxed">{member.bio}</p>}
-                </div>
-              </div>
-            ))}
-            {stiftungsrat.length === 0 && defaultStiftungsrat.map((member) => (
-              <div key={member.id} className="grid md:grid-cols-3 gap-10 items-start pb-12 border-b border-gray-100 last:border-0">
-                <div>
-                  <div className="relative w-48 h-48 rounded-2xl overflow-hidden mb-4">
-                    <Image src={member.image_url} alt={member.name} fill className="object-cover object-top" />
-                  </div>
-                  <h3 className="font-semibold text-gray-900 text-xl">{member.name}</h3>
-                  <p className="text-sm text-gray-500 mt-1">{member.role}</p>
-                </div>
-                <div className="md:col-span-2">
-                  <p className="text-gray-600 leading-relaxed">{member.bio}</p>
+                <div className="p-6">
+                  <h3 className="font-semibold text-gray-900 text-lg mb-1">{member.name}</h3>
+                  <p className="text-sm font-medium mb-4" style={{ color: '#2C7873' }}>{member.role}</p>
+                  <p className="text-sm text-gray-600 leading-relaxed">{member.bio}</p>
                 </div>
               </div>
             ))}

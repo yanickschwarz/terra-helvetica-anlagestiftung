@@ -3,64 +3,93 @@ import Image from 'next/image'
 
 export default function Footer() {
   return (
-    <footer className="bg-white border-t border-gray-100 py-16 mt-20">
-      <div className="max-w-7xl mx-auto px-6">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-12">
-          {/* Logo & Contact */}
+    <footer style={{ background: '#1a1a1a' }} className="text-white">
+      <div className="max-w-7xl mx-auto px-8 md:px-16 py-16">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-10 mb-14">
+          {/* Logo + address */}
           <div className="md:col-span-1">
-            <Image src="/images/logo.png" alt="Terra Helvetica" width={160} height={48} className="h-10 w-auto mb-6" />
-            <div className="text-sm text-gray-600 space-y-1">
-              <p className="font-medium text-gray-900">Terra Helvetica Anlagestiftung</p>
-              <p>Bahnhofstrasse 92</p>
-              <p>CH-8500 Frauenfeld</p>
-              <p className="mt-3">
-                <a href="tel:+41433117000" className="hover:text-brand-teal transition-colors">+41 43 311 70 00</a>
-              </p>
-              <p>
-                <a href="mailto:info@terrahelvetica-anlagestiftung.ch" className="hover:text-brand-teal transition-colors text-xs break-all">
-                  info@terrahelvetica-anlagestiftung.ch
-                </a>
-              </p>
-            </div>
+            <Image
+              src="/images/logo.png"
+              alt="Terra Helvetica"
+              width={160}
+              height={48}
+              className="h-10 w-auto mb-6 brightness-0 invert"
+            />
+            <address className="not-italic text-sm leading-7 text-gray-400">
+              Terra Helvetica Anlagestiftung<br />
+              Bahnhofstrasse 92<br />
+              8500 Frauenfeld<br />
+              <a href="tel:+41525114400" className="hover:text-white transition-colors">+41 52 511 44 00</a><br />
+              <a href="mailto:info@terrahelvetica-anlagestiftung.ch" className="hover:text-white transition-colors">
+                info@terrahelvetica-anlagestiftung.ch
+              </a>
+            </address>
           </div>
 
-          {/* Navigation */}
+          {/* Anlagegruppe */}
           <div>
-            <h4 className="text-sm font-semibold text-gray-900 mb-4">Navigation</h4>
-            <ul className="space-y-2 text-sm text-gray-600">
-              <li><Link href="/anlagegruppe" className="hover:text-brand-teal transition-colors">Anlagegruppe</Link></li>
-              <li><Link href="/portfolio" className="hover:text-brand-teal transition-colors">Portfolio</Link></li>
-              <li><Link href="/ueberuns" className="hover:text-brand-teal transition-colors">Über uns</Link></li>
-              <li><Link href="/dokumente" className="hover:text-brand-teal transition-colors">Dokumente</Link></li>
-              <li><Link href="/news" className="hover:text-brand-teal transition-colors">News</Link></li>
-              <li><Link href="/kontakt" className="hover:text-brand-teal transition-colors">Kontakt</Link></li>
+            <h4 className="text-sm font-semibold text-white mb-5 tracking-wide">Anlagegruppe</h4>
+            <ul className="space-y-3">
+              {[
+                { label: 'Anlagegruppe', href: '/anlagegruppe' },
+                { label: 'Portfolio', href: '/portfolio' },
+              ].map(item => (
+                <li key={item.href}>
+                  <Link href={item.href} className="text-sm text-gray-400 hover:text-white transition-colors">
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
             </ul>
           </div>
 
-          {/* Dokumente */}
+          {/* Über uns */}
           <div>
-            <h4 className="text-sm font-semibold text-gray-900 mb-4">Dokumente</h4>
-            <ul className="space-y-2 text-sm text-gray-600">
-              <li><Link href="/dokumente#reglemente" className="hover:text-brand-teal transition-colors">Reglemente & Statuten</Link></li>
-              <li><Link href="/dokumente#prospekte" className="hover:text-brand-teal transition-colors">Prospekte & Factsheets</Link></li>
-              <li><Link href="/dokumente#reportings" className="hover:text-brand-teal transition-colors">Investoren-Reportings</Link></li>
-              <li><Link href="/news#geschaeftsberichte" className="hover:text-brand-teal transition-colors">Geschäftsberichte</Link></li>
+            <h4 className="text-sm font-semibold text-white mb-5 tracking-wide">Über uns</h4>
+            <ul className="space-y-3">
+              {[
+                { label: 'Über uns', href: '/ueberuns' },
+                { label: 'Stiftungsrat', href: '/ueberuns#stiftungsrat' },
+                { label: 'Team', href: '/ueberuns#team' },
+              ].map(item => (
+                <li key={item.href}>
+                  <Link href={item.href} className="text-sm text-gray-400 hover:text-white transition-colors">
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
             </ul>
           </div>
 
-          {/* Legal */}
+          {/* Weitere Links */}
           <div>
-            <h4 className="text-sm font-semibold text-gray-900 mb-4">Rechtliches</h4>
-            <ul className="space-y-2 text-sm text-gray-600">
-              <li><Link href="/impressum" className="hover:text-brand-teal transition-colors">Impressum</Link></li>
-              <li><Link href="/datenschutz" className="hover:text-brand-teal transition-colors">Datenschutz</Link></li>
+            <h4 className="text-sm font-semibold text-white mb-5 tracking-wide">Informationen</h4>
+            <ul className="space-y-3">
+              {[
+                { label: 'Dokumente', href: '/dokumente' },
+                { label: 'News', href: '/news' },
+                { label: 'Kontakt', href: '/kontakt' },
+                { label: 'Impressum', href: '/impressum' },
+                { label: 'Datenschutz', href: '/datenschutz' },
+              ].map(item => (
+                <li key={item.href}>
+                  <Link href={item.href} className="text-sm text-gray-400 hover:text-white transition-colors">
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
             </ul>
-            <div className="mt-8">
-              <p className="text-xs text-gray-400">
-                © {new Date().getFullYear()} Terra Helvetica Anlagestiftung
-              </p>
-              <p className="text-xs text-gray-400 mt-1">Fotos: HAUSER IMAGING</p>
-            </div>
+          </div>
+        </div>
+
+        {/* Bottom bar */}
+        <div className="border-t border-white/10 pt-8 flex flex-col md:flex-row items-center justify-between gap-4">
+          <p className="text-xs text-gray-500">
+            © {new Date().getFullYear()} Terra Helvetica Anlagestiftung. Alle Rechte vorbehalten.
+          </p>
+          <div className="flex gap-6">
+            <Link href="/impressum" className="text-xs text-gray-500 hover:text-gray-300 transition-colors">Impressum</Link>
+            <Link href="/datenschutz" className="text-xs text-gray-500 hover:text-gray-300 transition-colors">Datenschutz</Link>
           </div>
         </div>
       </div>

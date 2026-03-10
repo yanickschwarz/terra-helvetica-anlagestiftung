@@ -6,22 +6,28 @@ import CookieBanner from '@/components/ui/CookieBanner'
 import GoogleAnalytics from '@/components/ui/GoogleAnalytics'
 
 export const metadata: Metadata = {
-  title: 'Terra Helvetica Anlagestiftung | Die nachhaltige Anlagestiftung für bezahlbaren Wohnraum',
+  title: {
+    default: 'Terra Helvetica Anlagestiftung | Die nachhaltige Anlagestiftung für bezahlbaren Wohnraum',
+    template: '%s | Terra Helvetica Anlagestiftung',
+  },
   description: 'Die Terra Helvetica Anlagestiftung investiert in nachhaltige Immobilienanlagen und setzt den Fokus auf bezahlbares Wohnen.',
   metadataBase: new URL('https://www.terrahelvetica-anlagestiftung.ch'),
+  openGraph: {
+    siteName: 'Terra Helvetica Anlagestiftung',
+    locale: 'de_CH',
+    type: 'website',
+  },
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="de">
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-      </head>
       <body>
         <GoogleAnalytics />
         <Navigation />
-        <main>{children}</main>
+        <main style={{ paddingTop: 'var(--nav-height)' }}>
+          {children}
+        </main>
         <Footer />
         <CookieBanner />
       </body>
