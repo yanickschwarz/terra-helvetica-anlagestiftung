@@ -2,6 +2,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { createClient } from '@supabase/supabase-js'
 import type { Metadata } from 'next'
+import NewsletterForm from '@/components/NewsletterForm'
 
 export const metadata: Metadata = { title: 'News' }
 
@@ -90,6 +91,13 @@ export default async function NewsPage() {
           </div>
         </section>
       )}
+
+      {/* Newsletter */}
+      <section className="py-20 md:py-28" style={{ backgroundColor: '#238472' }}>
+        <div className="max-w-7xl mx-auto px-8 md:px-16">
+          <NewsletterForm />
+        </div>
+      </section>
     </>
   )
 }

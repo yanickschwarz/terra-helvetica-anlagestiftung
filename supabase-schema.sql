@@ -118,3 +118,18 @@ INSERT INTO memberships (name, logo_url, website_url, sort_order) VALUES
   ('Swiss Sustainable Finance', '/images/logo-ssf.png', 'https://www.sustainablefinance.ch', 3),
   ('KGAST', '/images/logo-kgast.png', 'https://www.kgast.ch', 4)
 ON CONFLICT DO NOTHING;
+
+-- Newsletter subscribers table
+CREATE TABLE IF NOT EXISTS newsletter_subscribers (
+  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  anrede TEXT NOT NULL CHECK (anrede IN ('Herr', 'Frau', 'Divers')),
+  vorname TEXT NOT NULL,
+  nachname TEXT NOT NULL,
+  email TEXT NOT NULL UNIQUE,
+  subscribed_at TIMESTAMPTZ DEFAULT NOW(),
+  status TEXT DEFAULT 'active' CHECK (status IN ('active', 'unsubscribed'))
+);
+
+ALTER TABLE newsletter_subscribers ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Allow public insert" ON newsletter_subscribers FOR INSERT TO anon WITH CHECK (true);
+CREATE POLICY "Allow authenticated read" ON newsletter_subscribers FOR SELECT TO authenticated USING (true);
